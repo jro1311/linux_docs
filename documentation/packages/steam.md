@@ -114,6 +114,7 @@ rm -rf ~/.steam/bin
 - Ravenfield
 - Risk of Rain 2
 - Rogue Legacy
+- Saints Row IV
 - Sid Meier's Civilization III
 - Sid Meier's Civilization IV
 - Sid Meier's Civilization V
@@ -133,6 +134,7 @@ rm -rf ~/.steam/bin
 - The Elder Scrolls IV: Oblivion
 - The Elder Scrolls V: Skyrim Special Edition
 - The Elder Scrolls Online
+- The Escapists 2
 - The Witcher: Enhanced Edition
 - The Witcher 2: Assassin of Kings Enhanced Edition
 - The Witcher 3: Wild Hunt
@@ -263,6 +265,9 @@ rm -rf ~/.steam/bin
         
 - **Mount & Blade: Warband**
     - Use proton tricks to install DXSETUP.exe
+    
+- **Saints Row IV**
+    - Proton: `Any`
     
 - **Space Engineers**
     - Proton: `GE`
