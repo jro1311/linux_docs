@@ -7,22 +7,30 @@ _apply_userjs() {
     local -a roots=("${!3}")
     local browser_name="$4"
     local profiles=()
-    local cap max root dir target
+    local cap max media_max root dir target
 
     detect_system
 
     if [ "$ram_gib" -le 2 ]; then
         cap=32768
         max=1024
+        media_max=16384
     elif [ "$ram_gib" -le 4 ]; then
         cap=65536
         max=2048
+        media_max=32768
     elif [ "$ram_gib" -le 6 ]; then
         cap=98304
-        max=2048
-    else
+        max=3072
+        media_max=49152
+    elif [ "$ram_gib" -le 8 ]; then
         cap=131072
-        max=2048
+        max=5120
+        media_max=65536
+    else
+        cap=262144
+        max=8192
+        media_max=65536
     fi
 
     for root in "${roots[@]}"; do
@@ -43,6 +51,7 @@ _apply_userjs() {
         sed -i \
             -e "s/^user_pref(\"browser\.cache\.memory\.capacity\".*/user_pref(\"browser.cache.memory.capacity\", $cap);/" \
             -e "s/^user_pref(\"browser\.cache\.memory\.max_entry_size\".*/user_pref(\"browser.cache.memory.max_entry_size\", $max);/" \
+            -e "s/^user_pref(\"media\.memory_cache_max_size\".*/user_pref(\"media.memory_cache_max_size\", $media_max);/" \
             "$target"
     done
 }
