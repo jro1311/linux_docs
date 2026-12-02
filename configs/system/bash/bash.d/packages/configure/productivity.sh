@@ -132,7 +132,7 @@ _configure_brave_flatpak() {
 configure_brave() {
     local overwrite="${1:-0}"
     local launch_args=""
-    local dir
+    local dir cap
 
     skipped=0
 
@@ -144,9 +144,21 @@ configure_brave() {
         dir="/dev/shm"
     fi
 
+    if [ "$ram_gib" -le 2 ]; then
+        cap=33554432
+    elif [ "$ram_gib" -le 4 ]; then
+        cap=67108864
+    elif [ "$ram_gib" -le 6 ]; then
+        cap=100663296
+    elif [ "$ram_gib" -le 8 ]; then
+        cap=134217728
+    else
+        cap=268435456
+    fi
+
     mkdir -p "$HOME/.local/share/applications"
     mkdir -p "$dir/brave-cache"
-    launch_args="--disk-cache-dir=$dir/brave-cache --media-cache-dir=$dir/brave-cache --disk-cache-size=134217728"
+    launch_args="--disk-cache-dir=$dir/brave-cache --media-cache-dir=$dir/brave-cache --disk-cache-size=$cap"
 
     if pkg_installed_pm "brave-browser"; then
         _configure_brave_native "$overwrite" "$launch_args"
