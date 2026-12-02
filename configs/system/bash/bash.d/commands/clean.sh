@@ -44,31 +44,29 @@ _clean_eopkg() {
 _clean_aur() {
     local mode="${1:-manual}"
     local -a flags=()
-    local orphans
+    local -a orphans=()
 
     [ "$mode" = "auto" ] && flags+=(--noconfirm)
 
-    orphans=$("$secondary_pm" -Qdtq 2>/dev/null || :)
+    mapfile -t orphans < <("$secondary_pm" -Qdtq 2>/dev/null || :)
 
-    [ -z "$orphans" ] && return 0
+    [ "${#orphans[@]}" -eq 0 ] && return 0
 
-    printf '%s\n' "$orphans" \
-        | xargs -r "$secondary_pm" -Rns "${flags[@]}" || :
+    "$secondary_pm" -Rns "${flags[@]}" "${orphans[@]}" || :
 }
 
 _clean_pacman() {
     local mode="${1:-manual}"
     local -a flags=()
-    local orphans
+    local -a orphans=()
 
     [ "$mode" = "auto" ] && flags+=(--noconfirm)
 
-    orphans=$(pacman -Qdtq 2>/dev/null || :)
+    mapfile -t orphans < <(pacman -Qdtq 2>/dev/null || :)
 
-    [ -z "$orphans" ] && return 0
+    [ "${#orphans[@]}" -eq 0 ] && return 0
 
-    printf '%s\n' "$orphans" \
-        | sudo xargs -r pacman -Rns "${flags[@]}" || :
+    sudo pacman -Rns "${flags[@]}" "${orphans[@]}" || :
 }
 
 _clean_xbps() {
