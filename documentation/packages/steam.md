@@ -111,9 +111,11 @@ rm -rf ~/.steam/bin
 - Mount & Blade: Warband
 - MX vs. ATV Unleashed
 - Naruto Ultimate Ninja Storm
+- ONE PIECE ODYSSEY
 - Ravenfield
 - Risk of Rain 2
 - Rogue Legacy
+- Rogue Legacy 2
 - Saints Row IV
 - Sid Meier's Civilization III
 - Sid Meier's Civilization IV
