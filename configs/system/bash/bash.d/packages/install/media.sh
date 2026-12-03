@@ -21,10 +21,10 @@ _install_spotify_pacman() {
 }
 
 _install_spotify_fallback() {
-    if [ "$flatpak_installed" -eq 1 ]; then
-        install_flatpak_pkg_bypass "com.spotify.Client"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "com.spotify.Client"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install spotify
     else
         unsupported_package_manager
@@ -93,7 +93,7 @@ _install_codecs_apt() {
 
     ensure_pkg "libavcodec-extra" || return 1
 
-    if [ "$optical_drive_detected" -eq 1 ]; then
+    if [ "${optical_drive_detected:-0}" -eq 1 ]; then
         ensure_pkg "libdvd-pkg" || return 1
     fi
 }
@@ -103,7 +103,7 @@ _install_codecs_dnf() {
         openmandriva)
             ensure_pkg "faac" "flac" "lib64dca0" "lib64xvid4" "x264" "x265" || return 1
 
-            if [ "$optical_drive_detected" -eq 1 ]; then
+            if [ "${optical_drive_detected:-0}" -eq 1 ]; then
                 ensure_pkg "lib64dvdcss" "lib64dvdnav4" "lib64dvdread" || return 1
             fi
             ;;
@@ -120,23 +120,23 @@ _install_codecs_dnf() {
                 sudo dnf update -y @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin || return 1
                 ensure_pkg "opus" "pciutils" || return 1
 
-                if [ "$amd_gpu_detected" -eq 1 ]; then
+                if [ "${amd_gpu_detected:-0}" -eq 1 ]; then
                     sudo dnf swap -y mesa-va-drivers mesa-va-drivers-freeworld || return 1
                     sudo dnf swap -y mesa-vdpau-drivers mesa-vdpau-drivers-freeworld || return 1
                     sudo dnf swap -y mesa-va-drivers.i686 mesa-va-drivers-freeworld.i686 || return 1
                     sudo dnf swap -y mesa-vdpau-drivers.i686 mesa-vdpau-drivers-freeworld.i686 || return 1
                 fi
 
-                if [ "$intel_gpu_detected" -eq 1 ]; then
+                if [ "${intel_gpu_detected:-0}" -eq 1 ]; then
                     ensure_pkg "intel-media-driver" || return 1
                     ensure_pkg "libva-intel-driver" || return 1
                 fi
 
-                if [ "$nvidia_gpu_detected" -eq 1 ]; then
+                if [ "${nvidia_gpu_detected:-0}" -eq 1 ]; then
                     ensure_pkg "libva-nvidia-driver.i686" "libva-nvidia-driver.x86_64" || return 1
                 fi
 
-                if [ "$optical_drive_detected" -eq 1 ]; then
+                if [ "${optical_drive_detected:-0}" -eq 1 ]; then
                     ensure_pkg "rpmfusion-free-release-tainted" || return 1
                     ensure_pkg "libdvdcss" || return 1
                 fi
@@ -151,7 +151,7 @@ _install_codecs_dnf() {
 _install_codecs_eopkg() {
     ensure_pkg "aom" "opus" "x264" "x265" || return 1
 
-    if [ "$optical_drive_detected" -eq 1 ]; then
+    if [ "${optical_drive_detected:-0}" -eq 1 ]; then
         ensure_pkg "libdvdcss" "libdvdnav" "libdvdread" || return 1
     fi
 }
@@ -163,7 +163,7 @@ _install_codecs_pacman() {
 _install_codecs_xbps() {
     ensure_pkg "faac" "flac" "opus" "x264" "x265" || return 1
 
-    if [ "$optical_drive_detected" -eq 1 ]; then
+    if [ "${optical_drive_detected:-0}" -eq 1 ]; then
         sudo xbps-install -y "lib64dvdcss" "lib64dvdnav4" "lib64dvdread" || return 1
     fi
 }
@@ -171,7 +171,7 @@ _install_codecs_xbps() {
 _install_codecs_zypper() {
     local setup_packman_repo="${1:-}"
 
-    if [ "$setup_packman_repo" -eq 1 ] || confirm "Enable Packman repository and install multimedia codecs? [y/N]"; then
+    if [ "${setup_packman_repo:-0}" -eq 1 ] || confirm "Enable Packman repository and install multimedia codecs? [y/N]"; then
         ensure_pkg "opi" || return 1
         opi codecs || return 1
     else
@@ -189,12 +189,9 @@ _install_codecs_flatpak() {
     )
 
     local -a amd_pkgs=(
+        "org.freedesktop.Platform.amd.amf"
         "org.freedesktop.Platform.GL.default"
         "org.freedesktop.Platform.GL32.default"
-    )
-
-    local -a nvidia_pkgs=(
-        "org.freedesktop.Platform.VAAPI.nvidia"
     )
 
     local -a intel_pkgs=(
@@ -202,36 +199,22 @@ _install_codecs_flatpak() {
         "org.freedesktop.Platform.VAAPI.Intel.i386"
     )
 
-    local pkg
+    local -a nvidia_pkgs=(
+        "org.freedesktop.Platform.VAAPI.nvidia"
+    )
 
-    for pkg in "${pkgs[@]}"; do
-        if ! pkg_installed_flatpak "$pkg"; then
-            install_flatpak_pkg_bypass "$pkg"
-        fi
-    done
+    ensure_flatpak "${pkgs[@]}"
 
-    if [ "$amd_gpu_detected" -eq 1 ]; then
-        for pkg in "${amd_pkgs[@]}"; do
-            if ! pkg_installed_flatpak "$pkg"; then
-                install_flatpak_pkg_bypass "$pkg"
-            fi
-        done
+    if [ "${amd_gpu_detected:-0}" -eq 1 ]; then
+        ensure_flatpak "${amd_pkgs[@]}"
     fi
 
-    if [ "$nvidia_gpu_detected" -eq 1 ]; then
-        for pkg in "${nvidia_pkgs[@]}"; do
-            if ! pkg_installed_flatpak "$pkg"; then
-                install_flatpak_pkg_bypass "$pkg"
-            fi
-        done
+    if [ "${intel_gpu_detected:-0}" -eq 1 ]; then
+        ensure_flatpak "${intel_pkgs[@]}"
     fi
 
-    if [ "$intel_gpu_detected" -eq 1 ]; then
-        for pkg in "${intel_pkgs[@]}"; do
-            if ! pkg_installed_flatpak "$pkg"; then
-                install_flatpak_pkg_bypass "$pkg"
-            fi
-        done
+    if [ "${nvidia_gpu_detected:-0}" -eq 1 ]; then
+        ensure_flatpak "${nvidia_pkgs[@]}"
     fi
 }
 
@@ -249,7 +232,7 @@ install_codecs() {
         rpm-ostree) ;;
     esac
 
-    if [ "$flatpak_installed" -eq 1 ]; then
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
         _install_codecs_flatpak
     fi
 }

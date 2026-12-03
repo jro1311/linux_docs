@@ -67,7 +67,7 @@ print_filesystems() {
 }
 
 print_swap_partition() {
-    if [ "$swap_partition_exists" -eq 1 ]; then
+    if [ "${swap_partition_exists:-0}" -eq 1 ]; then
         print_field "Swap Partition" "Yes"
     else
         print_field "Swap Partition" "No"
@@ -75,7 +75,7 @@ print_swap_partition() {
 }
 
 print_swapfile() {
-    if [ "$swapfile_exists" -eq 1 ]; then
+    if [ "${swapfile_exists:-0}" -eq 1 ]; then
         print_field "Swapfile" "Yes"
     else
         print_field "Swapfile" "No"
@@ -116,7 +116,7 @@ print_network_interface() {
 }
 
 print_battery() {
-    if [ "$battery_detected" -eq 1 ]; then
+    if [ "${battery_detected:-0}" -eq 1 ]; then
         print_field "Battery Detected" "Yes"
     else
         print_field "Battery Detected" "No"
@@ -124,7 +124,7 @@ print_battery() {
 }
 
 print_optical_drive() {
-    if [ "$optical_drive_detected" -eq 1 ]; then
+    if [ "${optical_drive_detected:-0}" -eq 1 ]; then
         print_field "Optical Drive Detected" "Yes"
     else
         print_field "Optical Drive Detected" "No"

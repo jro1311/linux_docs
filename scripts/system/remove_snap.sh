@@ -15,7 +15,7 @@ shopt -u nullglob globstar
 
 detect_system
 
-if [ "$snap_installed" -eq 0 ]; then
+if [ "${snap_installed:-0}" -eq 0 ]; then
     red_message "Error:" "Snap is not installed."
     exit 1
 fi

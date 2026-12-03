@@ -20,7 +20,7 @@ polkit.addRule(function(action, subject) {
 });
 EOF
 
-    if [ "$amd_gpu_detected" -eq 1 ]; then
+    if [ "${amd_gpu_detected:-0}" -eq 1 ]; then
         add_kernel_parameter "amdgpu.ppfeaturemask=0xffffffff"
     fi
 
@@ -39,7 +39,7 @@ configure_lact() {
 
     enable_service "lactd"
 
-    if [ "$amd_gpu_detected" -eq 1 ]; then
+    if [ "${amd_gpu_detected:-0}" -eq 1 ]; then
         add_kernel_parameter "amdgpu.ppfeaturemask=0xffffffff"
     fi
 }
@@ -54,7 +54,7 @@ configure_mangohud() {
     local source="$HOME/Documents/linux_docs/configs/applications/MangoHud.conf"
     local target="$HOME/.config/MangoHud/MangoHud.conf"
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         copy_config "$overwrite" "$source" "$target"
         detect_system
 

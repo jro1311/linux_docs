@@ -91,13 +91,13 @@ list_optionals() {
                 fi
                 ;;
             flatpak)
-                if [ "$flatpak_installed" -eq 1 ]; then
+                if [ "${flatpak_installed:-0}" -eq 1 ]; then
                     announce_list "$option"
                     _list_flatpak
                 fi
                 ;;
             snap)
-                if [ "$snap_installed" -eq 1 ]; then
+                if [ "${snap_installed:-0}" -eq 1 ]; then
                     announce_list "$option"
                     _list_snap
                 fi

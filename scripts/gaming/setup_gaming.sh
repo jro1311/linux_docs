@@ -65,22 +65,14 @@ if install_mangohud; then
     configure_mangohud
 fi
 
-if [ "$flatpak_installed" -eq 1 ]; then
+if [ "${flatpak_installed:-0}" -eq 1 ]; then
     configure_flatpak
 
-    if [ "${#gaming_flatpaks[@]}" -ne 0 ]; then
-        for flatpak in "${gaming_flatpaks[@]}"; do
-            if ! pkg_installed_flatpak "$flatpak"; then
-                install_flatpak_pkg_bypass "$flatpak"
-            fi
-        done
-    fi
+    ensure_flatpak "${gaming_flatpaks[@]}"
 
     case "$primary_pm" in
         rpm-ostree)
-            if ! pkg_installed_flatpak "com.valvesoftware.Steam"; then
-                install_flatpak_pkg_bypass "com.valvesoftware.Steam"
-            fi
+            ensure_flatpak "com.valvesoftware.Steam"
             ;;
     esac
 

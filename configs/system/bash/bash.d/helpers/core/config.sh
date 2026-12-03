@@ -111,7 +111,7 @@ apply_btrfs_cow_policies() {
             "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/temp"
         )
 
-        if [ "$snap_installed" -eq 1 ]; then
+        if [ "${snap_installed:-0}" -eq 1 ]; then
             home_nocow_directories+=(
                 "$HOME/snap/steam/common/.local/share/Steam/steamapps/shadercache"
                 "$HOME/snap/steam/common/.local/share/Steam/steamapps/temp"
@@ -281,7 +281,7 @@ apply_pm_config() {
             ;;
     esac
 
-    if [ "$settings_applied" -eq 1 ]; then
+    if [ "${settings_applied:-0}" -eq 1 ]; then
         green_message "Package manager configuration applied:" "$primary_pm"
     fi
 }

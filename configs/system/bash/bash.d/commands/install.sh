@@ -362,12 +362,12 @@ install_optionals_pkg() {
                 fi
                 ;;
             flatpak)
-                if [ "$flatpak_installed" -eq 1 ]; then
+                if [ "${flatpak_installed:-0}" -eq 1 ]; then
                     _install_flatpak_pkg "$mode" "$pkg" && return 0
                 fi
                 ;;
             snap)
-                if [ "$snap_installed" -eq 1 ]; then
+                if [ "${snap_installed:-0}" -eq 1 ]; then
                     _install_snap_pkg "$mode" "$pkg" && return 0
                 fi
                 ;;

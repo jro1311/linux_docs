@@ -4,10 +4,10 @@
 _install_brave_fallback() {
     local flatpak="com.brave.Browser"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install brave
     else
         unsupported_package_manager
@@ -24,16 +24,16 @@ install_brave() {
         *) curl -fsS https://dl.brave.com/install.sh | sh && installed=1 ;;
     esac
 
-    if [ "$installed" -eq 0 ]; then
+    if [ "${installed:-0}" -eq 0 ]; then
         _install_brave_fallback
     fi
 }
 
 _install_librewolf_apt() {
-    ensure_pkg "extrepo" || return 1
-    sudo extrepo enable librewolf || return 1
-    sudo apt-get update || return 1
-    ensure_pkg "librewolf" || return 1
+    ensure_pkg "extrepo"            || return 1
+    sudo extrepo enable librewolf   || return 1
+    sudo apt-get update             || return 1
+    ensure_pkg "librewolf"          || return 1
 }
 
 _install_librewolf_dnf() {
@@ -48,8 +48,8 @@ _install_librewolf_pacman() {
 _install_librewolf_fallback() {
     local flatpak="io.gitlab.librewolf-community"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
     else
         unsupported_package_manager
         return 1
@@ -78,8 +78,8 @@ _install_ungoogled_chromium_pacman() {
 _install_ungoogled_chromium_fallback() {
     local flatpak="io.github.ungoogled_software.ungoogled_chromium"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
     else
         unsupported_package_manager
         return 1
@@ -115,10 +115,10 @@ _install_onlyoffice_pacman() {
 }
 
 _install_onlyoffice_fallback() {
-    if [ "$flatpak_installed" -eq 1 ]; then
-        install_flatpak_pkg_bypass "org.onlyoffice.desktopeditors"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "org.onlyoffice.desktopeditors"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install onlyoffice-desktopeditors
     else
         unsupported_package_manager
@@ -170,10 +170,10 @@ _install_vscode_zypper() {
 _install_vscode_fallback() {
     local flatpak="com.visualstudio.code"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install code --classic
     else
         unsupported_package_manager
@@ -241,10 +241,10 @@ EOF
 _install_vscodium_fallback() {
     local flatpak="com.vscodium.codium"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install codium --classic
     else
         unsupported_package_manager

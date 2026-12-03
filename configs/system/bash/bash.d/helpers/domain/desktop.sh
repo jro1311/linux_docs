@@ -116,22 +116,9 @@ install_gnome_distro_pkgs() {
 
 install_desktop_flatpaks() {
     case "$desktop" in
-        plasma)
-            ;;
-        gnome)
-            if ! pkg_installed_flatpak "com.github.tchx84.Flatseal"; then
-                install_flatpak_pkg_bypass "com.github.tchx84.Flatseal" || return 1
-            fi
-
-            if ! pkg_installed_flatpak "com.mattjakeman.ExtensionManager"; then
-                install_flatpak_pkg_bypass "com.mattjakeman.ExtensionManager" || return 1
-            fi
-            ;;
-        *)
-            if ! pkg_installed_flatpak "com.github.tchx84.Flatseal"; then
-                install_flatpak_pkg_bypass "com.github.tchx84.Flatseal" || return 1
-            fi
-            ;;
+        plasma) ;;
+        gnome)  ensure_flatpak "com.github.tchx84.Flatseal" "com.mattjakeman.ExtensionManager" || return 1 ;;
+        *)      ensure_flatpak "com.github.tchx84.Flatseal" || return 1 ;;
     esac
 }
 
@@ -197,7 +184,7 @@ apply_desktop_adjustments() {
                 "$configure_disable_baloo" \
                 "Disable Baloo file indexing? [y/N]")
 
-            if [ "$configure_disable_baloo" -eq 1 ]; then
+            if [ "${configure_disable_baloo:-0}" -eq 1 ]; then
                 disable_baloo
             else
                 configure_baloo
@@ -219,6 +206,9 @@ setup_desktop() {
         gnome) install_gnome_distro_pkgs ;;
     esac
 
-    install_desktop_flatpaks
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        install_desktop_flatpaks
+    fi
+
     apply_desktop_adjustments "$configure_disable_baloo"
 }

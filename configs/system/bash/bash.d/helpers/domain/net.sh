@@ -7,7 +7,7 @@ get_location() {
     local file="$HOME/.config/net/location.conf"
     local location
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$file" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$file" ]; then
         location=$(curl -sS http://ip-api.com/json) || return 1
 
         if ! echo "$location" | jq empty >/dev/null 2>&1; then

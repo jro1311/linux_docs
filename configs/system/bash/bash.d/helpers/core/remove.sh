@@ -101,11 +101,11 @@ _remove_pkg_by_category_and_key() {
         drop_pkg "$native_pkg"
     fi
 
-    if [ "$flatpak_installed" -eq 1 ] && [ -n "$flatpak_pkg" ]; then
+    if [ "${flatpak_installed:-0}" -eq 1 ] && [ -n "$flatpak_pkg" ]; then
         flatpak remove -y "$flatpak_pkg" 2>/dev/null || :
     fi
 
-    if [ "$snap_installed" -eq 1 ] && [ -n "$snap_pkg" ]; then
+    if [ "${snap_installed:-0}" -eq 1 ] && [ -n "$snap_pkg" ]; then
         sudo snap remove "$snap_pkg" 2>/dev/null || :
     fi
 }

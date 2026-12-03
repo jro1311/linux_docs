@@ -10,10 +10,10 @@ _install_discord_apt() {
 _install_discord_fallback() {
     local flatpak="com.discordapp.Discord"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install discord
 
     else
@@ -35,7 +35,7 @@ install_discord() {
             ;;
     esac
 
-    if [ "$installed" -eq 0 ]; then
+    if [ "${installed:-0}" -eq 0 ]; then
         _install_discord_fallback || return 1
     fi
 }
@@ -55,10 +55,10 @@ _install_transmission_native() {
 _install_transmission_fallback() {
     local flatpak="com.transmissionbt.Transmission"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
 
-    elif [ "$snap_installed" -eq 1 ]; then
+    elif [ "${snap_installed:-0}" -eq 1 ]; then
         sudo snap install transmission
     else
         unsupported_package_manager

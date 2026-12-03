@@ -22,7 +22,7 @@ configure_redshift() {
 
     copy_config "$overwrite" "$source" "$target"
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         get_location "$overwrite"
 
         sed -i '/^lat=/d; /^lon=/d' "$target"

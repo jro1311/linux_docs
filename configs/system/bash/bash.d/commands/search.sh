@@ -129,13 +129,13 @@ search_optionals() {
                 fi
                 ;;
             flatpak)
-                if [ "$flatpak_installed" -eq 1 ]; then
+                if [ "${flatpak_installed:-0}" -eq 1 ]; then
                     announce_search "$option" "$pkg"
                     _search_flatpak_pkg "$pkg"
                 fi
                 ;;
             snap)
-                if [ "$snap_installed" -eq 1 ]; then
+                if [ "${snap_installed:-0}" -eq 1 ]; then
                     announce_search "$option" "$pkg"
                     _search_snap_pkg "$pkg"
                 fi

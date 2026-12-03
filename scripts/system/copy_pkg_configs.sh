@@ -73,7 +73,7 @@ configure_mangohud  "$overwrite"
 configure_plasma    "$overwrite"
 configure_journald  "$overwrite"
 
-if [ "$swapfile_exists" -eq 1 ] || [ "$swap_partition_exists" -eq 1 ]; then
+if [ "${swapfile_exists:-0}" -eq 1 ] || [ "${swap_partition_exists:-0}" -eq 1 ]; then
     configure_zswap "$overwrite" "$configure_compression_algorithm"
 else
     configure_zram "$overwrite" "$configure_compression_algorithm"

@@ -263,8 +263,8 @@ enable_xorg_vrr() {
 
     detect_system
 
-    [ "$XDG_SESSION_TYPE" = "x11" ] || return 0
-    [ "$amd_gpu_detected" -eq 1 ]   || return 0
+    [ "$XDG_SESSION_TYPE" = "x11" ]         || return 0
+    [ "${amd_gpu_detected:-0}" -eq 1 ]      || return 0
 
     if [ ! -f "$target" ]; then
         sudo cp "$source" "$target" || return 1

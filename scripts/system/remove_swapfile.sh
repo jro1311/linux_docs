@@ -15,7 +15,7 @@ shopt -u nullglob globstar
 
 detect_system
 
-if [ "$swapfile_exists" -eq 0 ]; then
+if [ "${swapfile_exists:-0}" -eq 0 ]; then
     yellow_message "Not detected:" "Swapfile"
     exit 0
 fi
@@ -28,7 +28,7 @@ sudo sed -i "\|$swapfile_path|d" /etc/fstab
 
 swapfile_exists=0
 
-if [ "$swapfile_exists" -eq 0 ] && [ "$swap_partition_exists" -eq 0 ]; then
+if [ "${swapfile_exists:-0}" -eq 0 ] && [ "${swap_partition_exists:-0}" -eq 0 ]; then
     _disable_zswap
     sudo rm -f /etc/sysctl.d/99-zswap.conf
 fi

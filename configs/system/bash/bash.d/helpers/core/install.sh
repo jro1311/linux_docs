@@ -38,7 +38,7 @@ install_flatpak_pkg_bypass() {
 
     detect_system
 
-    [ "$flatpak_installed" -eq 0 ] && return 0
+    [ "${flatpak_installed:-0}" -eq 0 ] && return 0
 
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
@@ -75,6 +75,27 @@ ensure_pkg() {
             return 0
             ;;
     esac
+}
+
+ensure_flatpak() {
+    [ "$#" -eq 0 ] && return 0
+
+    detect_system
+
+    [ "${flatpak_installed:-0}" -eq 0 ] && return 0
+
+    local pkg
+    local -a missing=()
+
+    for pkg in "$@"; do
+        if ! pkg_installed_flatpak "$pkg"; then
+            missing+=("$pkg")
+        fi
+    done
+
+    [ ${#missing[@]} -eq 0 ] && return 0
+
+    install_flatpak_pkg_bypass "${missing[@]}"
 }
 
 install_primary_packages() {
@@ -114,7 +135,7 @@ install_primary_packages() {
         ensure_pkg "neofetch"
     fi
 
-    if [ "$swapfile_exists" -eq 0 ] && [ "$swap_partition_exists" -eq 0 ]; then
+    if [ "${swapfile_exists:-0}" -eq 0 ] && [ "${swap_partition_exists:-0}" -eq 0 ]; then
         install_zram
     fi
 }

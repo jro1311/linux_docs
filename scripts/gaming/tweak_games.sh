@@ -52,7 +52,7 @@ while true; do
     break
 done
 
-if [ "$tweaks_applied" -eq 1 ]; then
+if [ "${tweaks_applied:-0}" -eq 1 ]; then
     green_message "Success:" "Tweaks complete."
 else
     yellow_message "Skipped:" "No tweaks were applied."

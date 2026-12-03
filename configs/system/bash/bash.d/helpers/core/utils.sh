@@ -118,7 +118,7 @@ copy_config() {
         label="$label ($origin)"
     fi
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         sudo_run rm -f "$target" || :
         sudo_run mkdir -p "$(dirname "$target")" || return 1
         sudo_run cp "$source" "$target" || return 1
@@ -152,7 +152,7 @@ copy_config_dir() {
         label="$label ($origin)"
     fi
 
-    if [ "$overwrite" -eq 1 ] || [ ! -d "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -d "$target" ]; then
         sudo_run rm -rf "$target" || :
         sudo_run mkdir -p "$target_parent" || return 1
         sudo_run cp -r "$source" "$target" || return 1
@@ -261,7 +261,7 @@ pkg_installed_flatpak() {
 
     detect_system
 
-    [ "$flatpak_installed" -eq 1 ] || return 1
+    [ "${flatpak_installed:-0}" -eq 1 ] || return 1
 
     flatpak list --columns=application 2>/dev/null | grep -Fiq "$pkg"
 }
@@ -271,7 +271,7 @@ pkg_installed_snap() {
 
     detect_system
 
-    [ "$snap_installed" -eq 1 ] || return 1
+    [ "${snap_installed:-0}" -eq 1 ] || return 1
 
     snap list "$pkg" >/dev/null 2>&1
 }
@@ -337,7 +337,7 @@ pkg_available_flatpak() {
 
     detect_system
 
-    [ "$flatpak_installed" -eq 1 ] || return 1
+    [ "${flatpak_installed:-0}" -eq 1 ] || return 1
 
     flatpak search --columns=application "$pkg" 2>/dev/null | grep -Fiq "$pkg"
 }
@@ -347,7 +347,7 @@ pkg_available_snap() {
 
     detect_system
 
-    [ "$snap_installed" -eq 1 ] || return 1
+    [ "${snap_installed:-0}" -eq 1 ] || return 1
 
     snap info "$pkg" >/dev/null 2>&1
 }

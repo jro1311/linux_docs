@@ -178,10 +178,10 @@ declare -A prompts=(
     [install_gaming_pkgs]="Install gaming packages? [y/N]"
 )
 
-if [ "$swapfile_exists" -eq 1 ]; then
+if [ "${swapfile_exists:-0}" -eq 1 ]; then
     prompts[remove_swapfile]="Remove swapfile? [y/N]"
 
-elif [ "$swapfile_exists" -eq 0 ] && [ "$swap_partition_exists" -eq 0 ]; then
+elif [ "${swapfile_exists:-0}" -eq 0 ] && [ "${swap_partition_exists:-0}" -eq 0 ]; then
     prompts[setup_swapfile]="Create swapfile? [y/N]"
 fi
 
@@ -244,7 +244,7 @@ if [ "$primary_pm" = "apt" ] && ! pkg_installed_pm "nala"; then
     prompts[install_nala]="Install nala? [y/N]"
 fi
 
-if [ "$battery_detected" -eq 1 ] && ! pkg_installed_pm "tlp"; then
+if [ "${battery_detected:-0}" -eq 1 ] && ! pkg_installed_pm "tlp"; then
     prompts[install_tlp]="Install TLP? [y/N]"
 fi
 
@@ -355,14 +355,14 @@ confirm_proceed
 ensure_wheel_membership
 configure_sudo
 
-if [ "$remove_swapfile" -eq 1 ]; then
+if [ "${remove_swapfile:-0}" -eq 1 ]; then
     run_script "$LD_SCR/system/remove_swapfile.sh"
 
-elif [ "$setup_swapfile" -eq 1 ]; then
+elif [ "${setup_swapfile:-0}" -eq 1 ]; then
     run_script "$LD_SCR/system/create_swapfile.sh"
 fi
 
-if [ "$btrfs_detected" -eq 1 ] && ! grep -Fq "compress=zstd:1" /etc/fstab; then
+if [ "${btrfs_detected:-0}" -eq 1 ] && ! grep -Fq "compress=zstd:1" /etc/fstab; then
     sudo sed -i 's/compress\(-force\)\?=[^, ]*/compress=zstd:1/' /etc/fstab
 
     if [ "$init_system" = "systemd" ]; then
@@ -370,7 +370,7 @@ if [ "$btrfs_detected" -eq 1 ] && ! grep -Fq "compress=zstd:1" /etc/fstab; then
     fi
 fi
 
-if [ "$setup_btrfs_subvolumes" -eq 1 ]; then
+if [ "${setup_btrfs_subvolumes:-0}" -eq 1 ]; then
     run_script "$LD_SCR/system/setup_btrfs_subvolumes.sh"
 
 elif [ "$root_fs" = "btrfs" ] \
@@ -403,7 +403,7 @@ make_keys "video_editor"
 make_keys "torrent_client"
 make_keys "vm_application"
 
-if [ "$remove_non_selected_pkgs" -eq 1 ]; then
+if [ "${remove_non_selected_pkgs:-0}" -eq 1 ]; then
     remove_non_selected_pkg "firefox"          "$firefox_browser"      "${firefox_keys[@]}"
     remove_non_selected_pkg "chromium"         "$chromium_browser"     "${chromium_keys[@]}"
     remove_non_selected_pkg "password_manager" "$password_manager"     "${password_manager_keys[@]}"
@@ -420,7 +420,7 @@ case "$firefox_browser" in
     firefox)
         drop_pkg "firefox"
 
-        if [ "$snap_installed" -eq 1 ]; then
+        if [ "${snap_installed:-0}" -eq 1 ]; then
             sudo snap remove firefox 2>/dev/null || :
         fi
         ;;
@@ -430,7 +430,7 @@ case "$office_suite" in
     libreoffice)
         drop_pkg "libreoffice"
 
-        if [ "$snap_installed" -eq 1 ]; then
+        if [ "${snap_installed:-0}" -eq 1 ]; then
             sudo snap remove libreoffice 2>/dev/null || :
         fi
         ;;
@@ -441,7 +441,7 @@ upgrade "auto"
 
 case "$os" in
     arch)
-        [ "$setup_chaotic_aur" -eq 1 ] && enable_chaotic_aur
+        [ "${setup_chaotic_aur:-0}" -eq 1 ] && enable_chaotic_aur
         ;;
     ubuntu)
         ;;
@@ -452,7 +452,7 @@ case "$os" in
     *)
         case " $os_like " in
             *" arch "* )
-                [ "$setup_chaotic_aur" -eq 1 ] && enable_chaotic_aur
+                [ "${setup_chaotic_aur:-0}" -eq 1 ] && enable_chaotic_aur
                 ;;
             *" ubuntu "*)
                 ;;
@@ -501,7 +501,7 @@ case "$os" in
         ;;
 esac
 
-if [ "$btrfs_detected" -eq 1 ]; then
+if [ "${btrfs_detected:-0}" -eq 1 ]; then
     ensure_pkg "compsize"
 
     case "$init_system" in
@@ -514,13 +514,13 @@ if [ "$btrfs_detected" -eq 1 ]; then
 fi
 
 ensure_pkg "flatpak" && flatpak_installed=1
-[ "$flatpak_installed" -eq 1 ] && configure_flatpak
+
+if [ "${flatpak_installed:-0}" -eq 1 ]; then
+    configure_flatpak
+fi
 
 install_codecs "$setup_packman_repo"
-
-if [ "${#flatpaks[@]}" -ne 0 ]; then
-    install_flatpak_pkg_bypass "${resolved_flatpaks[@]}"
-fi
+ensure_flatpak "${resolved_flatpaks[@]}"
 
 [ -n "$firefox_browser" ]   && install_selection "$firefox_browser"     "category_firefox"
 [ -n "$chromium_browser" ]  && install_selection "$chromium_browser"    "category_chromium"
@@ -534,12 +534,12 @@ fi
 
 case "$torrent_client" in
     transmission)
-        if [ "$configure_autostart_transmission" -eq 1 ]; then
+        if [ "${configure_autostart_transmission:-0}" -eq 1 ]; then
             configure_transmission "$configure_autostart_transmission"
         fi
         ;;
     qbittorrent)
-        if [ "$configure_autostart_qbittorrent" -eq 1 ]; then
+        if [ "${configure_autostart_qbittorrent:-0}" -eq 1 ]; then
             configure_qbittorrent "$configure_autostart_qbittorrent"
         fi
         ;;
@@ -547,11 +547,11 @@ esac
 
 setup_desktop "$configure_disable_baloo"
 
-[ "$install_nala" -eq 1 ]        && ensure_pkg "nala"
-[ "$install_tlp" -eq 1 ]         && ensure_pkg "tlp" && configure_tlp
-[ "$install_redshift" -eq 1 ]    && ensure_pkg "redshift-gtk"
+[ "${install_nala:-0}" -eq 1 ]        && ensure_pkg "nala"
+[ "${install_tlp:-0}" -eq 1 ]         && ensure_pkg "tlp" && configure_tlp
+[ "${install_redshift:-0}" -eq 1 ]    && ensure_pkg "redshift-gtk"
 
-if [ "$install_gaming_pkgs" -eq 1 ]; then
+if [ "${install_gaming_pkgs:-0}" -eq 1 ]; then
     run_script "$LD_SCR/gaming/setup_gaming.sh" -- \
         "$gpu_config_tool" \
         "$remove_non_selected_pkgs"
@@ -561,7 +561,7 @@ optimize_boot
 enable_permanent_mac_address
 add_firewall_exceptions
 
-if [ "$battery_detected" -eq 1 ]; then
+if [ "${battery_detected:-0}" -eq 1 ]; then
     add_kernel_parameter "preempt=voluntary"
 else
     add_kernel_parameter "preempt=full"

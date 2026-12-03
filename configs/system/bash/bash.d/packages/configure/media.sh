@@ -13,10 +13,10 @@ configure_mpv() {
     detect_system
 
     for target in "${targets[@]}"; do
-        if [ "$overwrite" -eq 1 ] || [ ! -d "${target}/mpv" ]; then
+        if [ "${overwrite:-0}" -eq 1 ] || [ ! -d "${target}/mpv" ]; then
             copy_config_dir "$overwrite" "$source" "$target/"
 
-            if [ "$battery_detected" -eq 1 ]; then
+            if [ "${battery_detected:-0}" -eq 1 ]; then
                 sed -i 's/profile=.*/profile=fast/' "${target}/mpv/mpv.conf"
             fi
         else

@@ -22,8 +22,8 @@ install_corectrl() {
 _install_lact_fallback() {
     local flatpak="io.github.ilya_zlobintsev.LACT"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
     else
         unsupported_package_manager
         return 1
@@ -48,7 +48,7 @@ install_lact() {
             ;;
     esac
 
-    if [ "$installed" -eq 0 ]; then
+    if [ "${installed:-0}" -eq 0 ]; then
         _install_lact_fallback || return 1
     fi
 }
@@ -68,8 +68,8 @@ install_mangohud() {
 
     local flatpak="org.freedesktop.Platform.VulkanLayer.MangoHud"
 
-    if [ "$flatpak_installed" -eq 1 ] && ! pkg_installed_flatpak "$flatpak"; then
-        install_flatpak_pkg_bypass "$flatpak"
+    if [ "${flatpak_installed:-0}" -eq 1 ]; then
+        ensure_flatpak "$flatpak"
     fi
 }
 

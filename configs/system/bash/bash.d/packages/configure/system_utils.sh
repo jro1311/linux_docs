@@ -13,7 +13,7 @@ configure_btop() {
         "Run speedtest to set btop network limits? [y/N]"
     )
 
-    if [ "$configure_btop_network_limits" -eq 1 ] && determine_network_speeds; then
+    if [ "${configure_btop_network_limits:-0}" -eq 1 ] && determine_network_speeds; then
         print_network_speeds
         speeds_defined=1
     fi
@@ -21,7 +21,7 @@ configure_btop() {
     pkill -x -SIGINT btop 2>/dev/null || :
     copy_config "$overwrite" "$source" "$target"
 
-    if [ "$speeds_defined" -eq 1 ]; then
+    if [ "${speeds_defined:-0}" -eq 1 ]; then
         sed -i \
             -e "s/^net_download *= *.*/net_download = $download_speed_mb/" \
             -e "s/^net_upload *= *.*/net_upload = $upload_speed_mb/" \
@@ -39,7 +39,7 @@ configure_htop() {
     pkill -x -SIGINT htop 2>/dev/null || :
     copy_config "$overwrite" "$source" "$target"
 
-    if [ "$swapfile_exists" -eq 1 ] || [ "$swap_partition_exists" -eq 1 ]; then
+    if [ "${swapfile_exists:-0}" -eq 1 ] || [ "${swap_partition_exists:-0}" -eq 1 ]; then
         sed -i 's/\<Zram\>/Swap/' "$target"
     else
         sed -i 's/\<Swap\>/Zram/' "$target"

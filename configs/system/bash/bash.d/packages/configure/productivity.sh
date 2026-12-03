@@ -91,7 +91,7 @@ _configure_brave_native() {
     brave_app="$HOME/.local/share/applications/brave-browser.desktop"
     brave_native="/usr/share/applications/brave-browser.desktop"
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$brave_app" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$brave_app" ]; then
         rm -f "$brave_app"
         cat "$brave_native" > "$brave_app"
         sed -i "0,/^Exec=/s|^Exec=.*|Exec=/usr/bin/brave-browser-stable $launch_args %U|" "$brave_app"
@@ -111,7 +111,7 @@ _configure_brave_flatpak() {
     brave_flatpak_sys="/var/lib/flatpak/exports/share/applications/com.brave.Browser.desktop"
     brave_flatpak_user="$HOME/.local/share/flatpak/exports/share/applications/com.brave.Browser.desktop"
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$brave_app" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$brave_app" ]; then
         rm -f "$brave_app"
 
         if [ -f "$brave_flatpak_sys" ]; then

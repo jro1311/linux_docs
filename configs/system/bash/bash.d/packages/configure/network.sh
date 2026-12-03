@@ -8,7 +8,7 @@ configure_qbittorrent() {
 
     [ -f "$file" ] && return 0
 
-    if [ "$configure_autostart_qbittorrent" -eq 1 ] || confirm "Add qBittorrent to autostart? [y/N]"; then
+    if [ "${configure_autostart_qbittorrent:-0}" -eq 1 ] || confirm "Add qBittorrent to autostart? [y/N]"; then
         if command -v qbittorrent >/dev/null 2>&1; then
             exec="qbittorrent"
 
@@ -30,7 +30,7 @@ configure_transmission() {
 
     [ -f "$file" ] && return 0
 
-    if [ "$configure_autostart_transmission" -eq 1 ] || confirm "Add Transmission to autostart? [y/N]"; then
+    if [ "${configure_autostart_transmission:-0}" -eq 1 ] || confirm "Add Transmission to autostart? [y/N]"; then
         if command -v transmission-gtk >/dev/null 2>&1; then
             exec="transmission-gtk --minimized"
 

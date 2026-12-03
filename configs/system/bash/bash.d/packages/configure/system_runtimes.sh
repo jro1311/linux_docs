@@ -12,7 +12,7 @@ configure_tlp() {
 configure_btrfsmaintenance() {
     detect_system
 
-    if [ "$btrfs_detected" -eq 0 ]; then
+    if [ "${btrfs_detected:-0}" -eq 0 ]; then
         red_message "Error:" "btrfs not detected."
         return 1
     fi
@@ -54,7 +54,7 @@ configure_journald() {
         return 0
     fi
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         copy_config "$overwrite" "$source" "$target"
         restart_service "systemd-journald"
     else
@@ -124,17 +124,17 @@ configure_zswap() {
         "Run benchmark to determine optimal compression algorithm [y/N]"
     )
 
-    if [ "$configure_compression_algorithm" -eq 1 ]; then
+    if [ "${configure_compression_algorithm:-0}" -eq 1 ]; then
         determine_compression_algorithm
         print_compression_algorithm
     else
         comp_algo="zstd"
     fi
 
-    if [ "$swapfile_exists" -eq 1 ] || [ "$swap_partition_exists" -eq 1 ]; then
+    if [ "${swapfile_exists:-0}" -eq 1 ] || [ "${swap_partition_exists:-0}" -eq 1 ]; then
         remove_zram
 
-        if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+        if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
             copy_config "$overwrite" "$source" "$target"
             sudo sysctl -p "$target"
             skipped_configs+=("99-zram.conf")
@@ -174,11 +174,11 @@ _configure_zramen() {
 
     sudo zramen make -a "$comp_algo" -s "$zram_percent"
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f /etc/rc.local ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f /etc/rc.local ]; then
         printf '%s\n' '#!/usr/bin/env bash' | sudo tee /etc/rc.local >/dev/null
     fi
 
-    if [ "$overwrite" -eq 1 ] || ! grep -Fq "zramen make -a" /etc/rc.local; then
+    if [ "${overwrite:-0}" -eq 1 ] || ! grep -Fq "zramen make -a" /etc/rc.local; then
         sudo chmod +x /etc/rc.local
         sudo sed -i '/zramen .*make/d' /etc/rc.local
         sudo sed -i '/^exit 0$/d' /etc/rc.local
@@ -191,7 +191,7 @@ _configure_zram_manual() {
     local overwrite="$1"
     local target_size="$2"
 
-    if [ "$overwrite" -eq 1 ] || \
+    if [ "${overwrite:-0}" -eq 1 ] || \
         [ ! -f /etc/rc.local ]; then
             printf '%s\n' \
                 '#!/usr/bin/env bash' \
@@ -201,7 +201,7 @@ _configure_zram_manual() {
 
     sudo chmod +x /etc/rc.local
 
-    if [ "$overwrite" -eq 1 ] || \
+    if [ "${overwrite:-0}" -eq 1 ] || \
         ! grep -Fq "modprobe zram" /etc/rc.local; then
         sudo sed -i \
             -e '/^exit 0$/i modprobe zram' \
@@ -211,7 +211,7 @@ _configure_zram_manual() {
             /etc/rc.local
     fi
 
-    if [ "$overwrite" -eq 1 ] \
+    if [ "${overwrite:-0}" -eq 1 ] \
         || ! grep -q "^/dev/zram0" /proc/swaps; then
 
         if [ -e /sys/block/zram0/disksize ] \
@@ -241,7 +241,7 @@ configure_zram() {
         "Run benchmark to determine optimal compression algorithm [y/N]"
     )
 
-    if [ "$configure_compression_algorithm" -eq 1 ]; then
+    if [ "${configure_compression_algorithm:-0}" -eq 1 ]; then
         determine_compression_algorithm
         print_compression_algorithm
     else
@@ -275,7 +275,7 @@ configure_zram() {
         target_size=34359738368
     fi
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         copy_config "$overwrite" "$source" "$target"
         sudo sysctl -p "$target"
         skipped_configs+=("99-zswap.conf")

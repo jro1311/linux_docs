@@ -31,7 +31,7 @@ _configure_plasma_panel() {
         preferred://browser
     )
 
-    if [ "$overwrite" -eq 1 ] || [ ! -f "$target" ]; then
+    if [ "${overwrite:-0}" -eq 1 ] || [ ! -f "$target" ]; then
         copy_config "$overwrite" "$source" "$target" "plasma"
 
         joined=$(printf "%s," "${apps[@]}")
