@@ -63,39 +63,40 @@ configure_mangohud() {
             max_fps_target=$((refresh_rate - 5))
         fi
 
+        # Descending reference caps (excluding max_fps_target and trailing 0)
+        local -a tiers=(480 360 240 180 120 90 75 60 30)
+        local -i start_index
+
+        # Pick the starting index in tiers based on refresh rate
         if [ "$refresh_rate" -le 55 ]; then
-            fps_list="$max_fps_target,0"
-
+            start_index=${#tiers[@]}
         elif [ "$refresh_rate" -le 60 ]; then
-            fps_list="$max_fps_target,30,0"
-
+            start_index=8
         elif [ "$refresh_rate" -le 75 ]; then
-            fps_list="$max_fps_target,60,30,0"
-
+            start_index=7
         elif [ "$refresh_rate" -le 90 ]; then
-            fps_list="$max_fps_target,75,60,30,0"
-
-        elif [ "$refresh_rate" -le 100 ]; then
-            fps_list="$max_fps_target,90,75,60,30,0"
-
+            start_index=6
         elif [ "$refresh_rate" -le 120 ]; then
-            fps_list="$max_fps_target,100,90,75,60,30,0"
-
+            start_index=5
         elif [ "$refresh_rate" -le 180 ]; then
-            fps_list="$max_fps_target,120,100,90,75,60,30,0"
-
+            start_index=4
         elif [ "$refresh_rate" -le 240 ]; then
-            fps_list="$max_fps_target,180,120,100,90,75,60,30,0"
-
+            start_index=3
         elif [ "$refresh_rate" -le 360 ]; then
-            fps_list="$max_fps_target,240,180,120,100,90,75,60,30,0"
-
+            start_index=2
         elif [ "$refresh_rate" -le 480 ]; then
-            fps_list="$max_fps_target,360,240,180,120,100,90,75,60,30,0"
-
-        elif [ "$refresh_rate" -gt 480 ]; then
-            fps_list="$max_fps_target,480,360,240,180,120,100,90,75,60,30,0"
+            start_index=1
+        else
+            start_index=0
         fi
+
+        fps_list="$max_fps_target"
+
+        for ((i = start_index; i < ${#tiers[@]}; i++)); do
+            fps_list="$fps_list,${tiers[i]}"
+        done
+
+        fps_list="$fps_list,0"
 
         sed -i "s/^fps_limit=.*/fps_limit=$fps_list/" "$target"
 
