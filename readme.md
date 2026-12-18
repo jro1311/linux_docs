@@ -89,7 +89,8 @@
 │       │   ├── custom_shortcuts.kksrc
 │       │   ├── ksmserverrc
 │       │   ├── kwinrc
-│       │   └── plasma-org.kde.plasma.desktop-appletsrc
+│       │   ├── plasma-org.kde.plasma.desktop-appletsrc
+│       │   └── virtual_desktops.kwinrule
 │       ├── sysctl
 │       │   ├── 99-physical-swap.conf
 │       │   ├── 99-zram.conf
