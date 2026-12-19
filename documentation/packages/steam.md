@@ -127,6 +127,7 @@ rm -rf ~/.steam/bin
 - Slime Rancher
 - Space Engineers
 - Stardew Valley
+- Star Wars Battlefront (Classic, 2004)
 - Star Wars Battlefront II (Classic, 2005)
 - Star Wars Jedi Knight: Jedi Academy
 - Star Wars Knights of the Old Republic
