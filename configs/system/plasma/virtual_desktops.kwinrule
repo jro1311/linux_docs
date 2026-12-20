@@ -5,13 +5,6 @@ desktopsrule=3
 wmclass=com.discordapp.Discord
 wmclassmatch=1
 
-[Settings for org.kde.konsole]
-Description=Settings for org.kde.konsole
-desktops=f6544f4c-6d36-4425-abd7-0193831f5968
-desktopsrule=3
-wmclass=org.kde.konsole
-wmclassmatch=1
-
 [Settings for org.mozilla.firefox]
 Description=Settings for org.mozilla.firefox
 desktops=2ed367b6-fb47-4c39-8f2c-3a0623ab5bfc
@@ -24,4 +17,13 @@ Description=Settings for steam
 desktops=ad1c9269-15f2-4ff9-807c-e8da2328d78f
 desktopsrule=3
 wmclass=steam
+wmclassmatch=1
+
+[Window settings for ~ : htop — Konsole]
+Description=Window settings for ~ : htop — Konsole
+desktops=f6544f4c-6d36-4425-abd7-0193831f5968
+desktopsrule=3
+title=~ : htop — Konsole
+titlematch=1
+wmclass=org.kde.konsole
 wmclassmatch=1
