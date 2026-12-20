@@ -438,8 +438,8 @@ detect_display() {
         }
     ')"
 
-    # Targets a ~0.10 ms buffer
-    max_fps_target=$(( (refresh_rate * 10000) / (10000 + refresh_rate) ))
+    # Targets a ~0.15 ms (1000/0.15 ~ 6667) ceiling buffer for VRR
+    max_fps_target=$(( (refresh_rate * 6667) / (6667 + refresh_rate) ))
 
     if [ "$max_fps_target" -lt 1 ]; then
         max_fps_target=0

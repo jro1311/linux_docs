@@ -60,7 +60,7 @@ configure_mangohud() {
 
         if [ -z "$refresh_rate" ]; then
             refresh_rate=$(input_positive_integer "display refresh rate")
-            max_fps_target=$(( (refresh_rate * 10000) / (10000 + refresh_rate) ))
+            max_fps_target=$(( (refresh_rate * 6667) / (6667 + refresh_rate) ))
         fi
 
         # Descending reference caps (excluding max_fps_target and trailing 0)
